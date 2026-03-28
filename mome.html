@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>mome — 나의 몸 기록</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Pretendard:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F0F6FA;--surface:#FFFFFF;--accent:#4A90D9;--accent2:#7BBCD6;--accent3:#8EC4C0;--text:#1C2D3D;--text2:#5A7A90;--text3:#A8C4D4;--border:#CDDEED;--menstrual:#C4B0D0;--follicular:#8EC4BC;--ovulation:#7BBCD6;--luteal:#9AB4CC;--sh:0 2px 16px rgba(28,45,61,0.06);}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Pretendard',sans-serif;background:var(--bg);color:var(--text);overscroll-behavior:none;}
+.app{max-width:420px;margin:0 auto;min-height:100vh;background:var(--bg);}
+.topbar{padding:52px 22px 12px;background:var(--bg);position:sticky;top:0;z-index:20;}
+.topbar-row{display:flex;justify-content:space-between;align-items:center;}
+.logo{font-family:'DM Serif Display',serif;font-size:22px;}
+.logo span{color:var(--accent);font-style:italic;}
+.topbar-pills{display:flex;gap:6px;}
+.pill{font-size:11px;font-weight:700;padding:5px 12px;border-radius:20px;cursor:pointer;letter-spacing:0.04em;}
+.bottom-nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:420px;background:var(--surface);border-top:1px solid var(--border);display:flex;padding:8px 0 28px;z-index:20;}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:3px 0;}
+.nav-icon{font-size:20px;transition:transform 0.2s;}
+.nav-label{font-size:9px;color:var(--text3);font-weight:700;letter-spacing:0.04em;text-transform:uppercase;}
+.nav-item.active .nav-label{color:var(--accent);}
+.nav-item.active .nav-icon{transform:scale(1.12);}
+.screen{display:none;padding:14px 20px 110px;animation:fi 0.2s ease;}
+.screen.active{display:block;}
+@keyframes fi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+.card{background:var(--surface);border-radius:18px;padding:18px;margin-bottom:14px;box-shadow:var(--sh);}
+.slabel{font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);margin-bottom:10px;}
+.tag{font-size:11px;padding:3px 9px;border-radius:8px;font-weight:500;}
+.tag.food{background:rgba(142,196,192,0.18);color:#2E7A75;}
+.tag.exercise{background:rgba(74,144,217,0.13);color:#2E6FAD;}
+.tag.body{background:rgba(123,188,214,0.15);color:#2A6A8A;}
+.tag.mood{background:rgba(154,180,204,0.2);color:#3A5A7A;}
+.tag.sleep{background:rgba(123,188,214,0.18);color:#2A6A8A;}
+.tag.stress{background:rgba(196,176,208,0.2);color:#6A4A80;}
+.tag.cycle{background:rgba(154,180,204,0.2);color:#3A5A7A;}
+.dday-hero{display:flex;align-items:flex-end;gap:10px;margin-bottom:12px;}
+.dday-num{font-family:'DM Serif Display',serif;font-size:52px;line-height:1;}
+.dday-unit{font-size:12px;font-weight:700;color:var(--text2);margin-bottom:8px;}
+.dday-meta{flex:1;}
+.dday-gname{font-size:13px;font-weight:700;margin-bottom:2px;}
+.dday-gdate{font-size:11px;color:var(--text2);}
+.dday-edit{padding:5px 10px;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;font-size:11px;font-weight:700;color:var(--text2);cursor:pointer;}
+.insight-banner{background:linear-gradient(135deg,rgba(74,144,217,0.06),rgba(142,196,192,0.08));border:1px solid var(--border);border-radius:18px;padding:14px;margin-bottom:14px;}
+.ib-top{display:flex;gap:10px;align-items:flex-start;}
+.ib-icon{font-size:18px;flex-shrink:0;}
+.ib-title{font-size:13px;font-weight:700;margin-bottom:2px;}
+.ib-body{font-size:12px;color:var(--text2);line-height:1.7;}
+.ib-body strong{color:var(--accent);font-weight:600;}
+.ib-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;}
+.ib-tag{padding:4px 11px;background:rgba(74,144,217,0.09);color:var(--accent);border-radius:16px;font-size:11px;font-weight:600;}
+.meal-box{background:var(--surface);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:var(--sh);}
+.meal-input-row{display:flex;gap:8px;margin-bottom:10px;}
+.meal-ta{flex:1;background:var(--bg);border:1.5px solid var(--border);border-radius:14px;padding:11px 13px;font-family:'Pretendard',sans-serif;font-size:14px;color:var(--text);outline:none;resize:none;line-height:1.5;transition:border-color 0.2s;}
+.meal-ta:focus{border-color:var(--accent);}
+.meal-ta::placeholder{color:var(--text3);}
+.meal-photo-btn{width:48px;height:48px;background:var(--bg);border:1.5px solid var(--border);border-radius:14px;cursor:pointer;font-size:20px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.meal-btn-row{display:flex;gap:8px;}
+.meal-btn{flex:1;padding:11px;background:var(--accent);color:#fff;border:none;border-radius:12px;font-family:'Pretendard',sans-serif;font-size:13px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;}
+.meal-btn:disabled{opacity:0.5;}
+.meal-btn-del{padding:11px 13px;background:var(--bg);border:1.5px solid var(--border);border-radius:12px;cursor:pointer;font-size:17px;}
+.ai-hint{font-size:11px;color:var(--text3);margin-top:7px;line-height:1.6;}
+.ai-resp{background:rgba(74,144,217,0.04);border:1px solid rgba(74,144,217,0.18);border-radius:14px;padding:13px;margin-top:10px;}
+.ai-resp-label{font-size:10px;font-weight:700;letter-spacing:0.08em;color:var(--accent);text-transform:uppercase;margin-bottom:5px;}
+.tag-row{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;}
+.photo-preview-area{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;}
+.photo-thumb-wrap{position:relative;}
+.photo-thumb{width:68px;height:68px;border-radius:12px;object-fit:cover;border:2px solid var(--border);}
+.photo-rm{position:absolute;top:-6px;right:-6px;width:18px;height:18px;background:rgba(74,144,217,0.9);color:#fff;border-radius:50%;font-size:10px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-weight:700;}
+.cond-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+.cond-card{background:var(--bg);border-radius:14px;padding:11px;cursor:pointer;border:2px solid transparent;transition:all 0.15s;}
+.cond-card.sel{border-color:var(--accent);background:rgba(74,144,217,0.05);}
+.cc-icon{font-size:18px;margin-bottom:3px;}
+.cc-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--text3);margin-bottom:2px;}
+.cc-val{font-size:12px;font-weight:600;color:var(--text);}
+.cc-val.empty{color:var(--text3);font-weight:400;font-size:11px;}
+.slider-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
+.slider-lbl{font-size:11px;font-weight:600;color:var(--text2);width:56px;flex-shrink:0;}
+.slider{flex:1;-webkit-appearance:none;height:4px;border-radius:10px;background:var(--border);outline:none;}
+.slider::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 1px 5px rgba(193,123,92,0.35);}
+.slider.b::-webkit-slider-thumb{background:var(--accent3);}
+.slider-val{font-size:12px;font-weight:700;width:28px;text-align:right;}
+.chip-wrap{display:flex;flex-wrap:wrap;gap:5px;}
+.chip{padding:5px 12px;border-radius:18px;font-size:11px;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:var(--surface);color:var(--text2);transition:all 0.15s;}
+.chip.active{background:rgba(193,123,92,0.1);border-color:var(--accent);color:var(--accent);}
+.chip.other-chip{background:rgba(74,144,217,0.06);border-color:var(--accent2);color:var(--accent2);}
+.custom-input-row{display:flex;gap:6px;margin-top:8px;align-items:center;}
+.custom-fi{flex:1;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;padding:7px 12px;font-family:'Pretendard',sans-serif;font-size:13px;color:var(--text);outline:none;transition:border-color 0.2s;}
+.custom-fi:focus{border-color:var(--accent);}
+.custom-add-btn{padding:7px 14px;background:var(--accent);color:#fff;border:none;border-radius:10px;font-family:'Pretendard',sans-serif;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap;}
+.save-btn{width:100%;padding:13px;background:var(--accent);color:#fff;border:none;border-radius:14px;font-family:'Pretendard',sans-serif;font-size:14px;font-weight:700;cursor:pointer;margin-top:12px;}
+.save-btn.g{background:var(--accent2);}
+.save-btn.b{background:var(--accent3);}
+.log-filter-row{display:flex;gap:6px;margin-bottom:12px;overflow-x:auto;padding-bottom:2px;}
+.log-filter-row::-webkit-scrollbar{display:none;}
+.lf-btn{padding:5px 14px;border-radius:16px;font-size:11px;font-weight:700;cursor:pointer;border:1.5px solid var(--border);background:var(--surface);color:var(--text2);white-space:nowrap;}
+.lf-btn.active{background:rgba(193,123,92,0.1);border-color:var(--accent);color:var(--accent);}
+.photo-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:14px;}
+.photo-grid-item{aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--bg);border:1px solid var(--border);position:relative;}
+.photo-grid-item img{width:100%;height:100%;object-fit:cover;}
+.photo-grid-overlay{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(transparent,rgba(44,36,22,0.7));padding:5px 5px 3px;font-size:9px;color:rgba(255,255,255,0.9);font-weight:600;}
+.tl-item{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--border);}
+.tl-item:last-child{border-bottom:none;}
+.tl-item.inbody-entry{background:rgba(74,144,217,0.04);border-radius:12px;padding:11px 10px;margin-bottom:2px;border:1px solid rgba(74,144,217,0.15);}
+.tl-left{width:40px;flex-shrink:0;text-align:right;}
+.tl-d{font-size:10px;font-weight:700;color:var(--text3);}
+.tl-dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-top:2px;}
+.tl-content{flex:1;}
+.tl-raw{font-size:13px;color:var(--text);line-height:1.5;margin-bottom:4px;}
+.tl-tags{display:flex;flex-wrap:wrap;gap:3px;}
+.tl-photo-row{display:flex;gap:5px;margin-top:5px;}
+.tl-photo{width:54px;height:54px;border-radius:8px;object-fit:cover;border:1px solid var(--border);}
+.inbody-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:8px;}
+.inbody-cell{background:rgba(74,144,217,0.06);border-radius:8px;padding:7px;text-align:center;}
+.inbody-cell-label{font-size:9px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:0.05em;margin-bottom:2px;}
+.inbody-cell-val{font-size:13px;font-weight:700;color:var(--text);}
+.inbody-cell-unit{font-size:9px;color:var(--text2);}
+.empty-st{text-align:center;padding:36px 20px;}
+.empty-st .ei{font-size:38px;margin-bottom:10px;}
+.empty-st p{font-size:13px;color:var(--text3);line-height:1.7;}
+.bar-wrap{display:flex;gap:8px;align-items:flex-end;height:90px;margin:10px 0;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;height:100%;justify-content:flex-end;}
+.bar-fill{width:100%;border-radius:5px 5px 0 0;min-height:3px;}
+.bar-pct{font-size:10px;font-weight:700;color:var(--text2);}
+.bar-lbl{font-size:9px;color:var(--text3);font-weight:700;text-align:center;line-height:1.3;}
+.pi-row{display:flex;gap:8px;padding:11px;background:var(--bg);border-radius:11px;margin-bottom:7px;}
+.pi-dot{width:9px;height:9px;border-radius:50%;margin-top:3px;flex-shrink:0;}
+.pi-txt{font-size:12px;color:var(--text);line-height:1.7;}
+.pi-txt strong{color:var(--accent);}
+.pi-txt em{color:var(--accent2);font-style:normal;font-weight:600;}
+.cs-row{display:flex;gap:8px;margin-bottom:12px;}
+.cs-card{flex:1;background:var(--surface);border-radius:13px;padding:11px;box-shadow:var(--sh);text-align:center;}
+.cs-num{font-family:'DM Serif Display',serif;font-size:22px;color:var(--accent);}
+.cs-lbl{font-size:10px;color:var(--text2);margin-top:1px;}
+.phase-bar{display:flex;height:5px;border-radius:10px;overflow:hidden;gap:2px;margin:10px 0 14px;}
+.ps{border-radius:2px;}
+.ps.a{transform:scaleY(2.5);transform-origin:bottom;}
+.hc{border-radius:16px;padding:16px;margin-bottom:10px;}
+.hc-phase{font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:3px;}
+.hc-title{font-family:'DM Serif Display',serif;font-size:16px;margin-bottom:7px;}
+.hc-body{font-size:12px;line-height:1.7;}
+.hc-list{margin-top:10px;display:flex;flex-direction:column;gap:5px;}
+.hc-item{display:flex;gap:7px;align-items:flex-start;font-size:12px;line-height:1.5;}
+.settings-section{font-size:10px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);margin:18px 0 8px;}
+.settings-row{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--border);}
+.settings-row:last-child{border-bottom:none;}
+.sr-label{font-size:13px;color:var(--text);}
+.sr-value{font-size:13px;font-weight:600;color:var(--accent);}
+.sr-sub{font-size:11px;color:var(--text3);margin-top:1px;}
+.sr-edit{padding:4px 12px;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;font-size:11px;font-weight:700;color:var(--text2);cursor:pointer;}
+.body-spec-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+.bs-card{background:var(--bg);border-radius:13px;padding:12px;cursor:pointer;border:1.5px solid transparent;transition:all 0.15s;}
+.bs-card:active{border-color:var(--accent3);background:rgba(123,143,166,0.05);}
+.bs-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--text3);margin-bottom:3px;display:flex;justify-content:space-between;}
+.bs-label span{color:var(--accent3);font-size:9px;}
+.bs-val{font-size:18px;font-weight:700;color:var(--text);}
+.bs-val span{font-size:11px;font-weight:500;color:var(--text2);}
+.bs-empty{font-size:13px;color:var(--text3);font-weight:400;}
+.inbody-banner{background:linear-gradient(135deg,rgba(74,144,217,0.07),rgba(142,196,192,0.1));border:1px solid rgba(74,144,217,0.2);border-radius:14px;padding:14px;margin-bottom:12px;display:flex;gap:10px;align-items:flex-start;cursor:pointer;}
+.inbody-icon{font-size:22px;flex-shrink:0;}
+.inbody-title{font-size:13px;font-weight:700;margin-bottom:2px;}
+.inbody-sub{font-size:11px;color:var(--text2);line-height:1.6;}
+.export-btn{width:100%;padding:13px;background:var(--accent2);color:#fff;border:none;border-radius:14px;font-family:'Pretendard',sans-serif;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:8px;display:flex;align-items:center;justify-content:center;gap:8px;}
+.export-btn.orange{background:var(--accent);}
+.modal-bg{position:fixed;inset:0;background:rgba(44,36,22,0.45);z-index:100;display:flex;align-items:flex-end;justify-content:center;}
+.modal{width:100%;max-width:420px;background:var(--surface);border-radius:24px 24px 0 0;padding:22px 22px 44px;animation:su 0.3s cubic-bezier(0.34,1.2,0.64,1);max-height:88vh;overflow-y:auto;}
+@keyframes su{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.modal-handle{width:34px;height:4px;background:var(--border);border-radius:2px;margin:0 auto 18px;}
+.modal-title{font-family:'DM Serif Display',serif;font-size:20px;margin-bottom:5px;}
+.modal-sub{font-size:12px;color:var(--text2);margin-bottom:18px;line-height:1.6;}
+.fl{font-size:11px;font-weight:700;color:var(--text2);margin-bottom:5px;text-transform:uppercase;letter-spacing:0.06em;}
+.fi{width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:11px;padding:10px 13px;font-family:'Pretendard',sans-serif;font-size:14px;color:var(--text);outline:none;margin-bottom:12px;transition:border-color 0.2s;}
+.fi:focus{border-color:var(--accent);}
+.fi-group{margin-bottom:12px;}
+.mbtn{width:100%;padding:13px;background:var(--accent);color:#fff;border:none;border-radius:13px;font-family:'Pretendard',sans-serif;font-size:14px;font-weight:700;cursor:pointer;margin-top:4px;}
+.mbtn.g{background:var(--accent2);}
+.mbtn.b{background:var(--accent3);}
+.mopts{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:18px;}
+.mopt{padding:7px 15px;border-radius:18px;font-size:12px;font-weight:600;cursor:pointer;border:2px solid var(--border);background:var(--surface);color:var(--text2);}
+.mopt.sel{background:rgba(193,123,92,0.1);border-color:var(--accent);color:var(--accent);}
+.spin{display:inline-block;width:14px;height:14px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:sp 0.7s linear infinite;}
+@keyframes sp{to{transform:rotate(360deg)}}
+.photo-upload-area{border:2px dashed var(--border);border-radius:14px;padding:22px;text-align:center;cursor:pointer;margin-bottom:12px;}
+.pua-icon{font-size:30px;margin-bottom:7px;}
+.pua-title{font-size:13px;font-weight:600;margin-bottom:2px;}
+.pua-sub{font-size:11px;color:var(--text3);}
+.photo-big{width:100%;border-radius:14px;max-height:200px;object-fit:cover;margin-bottom:12px;}
+input[type=file]{display:none;}
+.single-field-wrap{display:flex;align-items:center;gap:8px;margin-bottom:12px;}
+.single-field-wrap .fi{margin-bottom:0;flex:1;}
+.field-unit{font-size:13px;color:var(--text2);}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="topbar-row">
+      <div class="logo">mo<span>me</span></div>
+      <div class="topbar-pills">
+        <div class="pill" id="dday-pill" onclick="openModal('dday')" style="background:rgba(193,123,92,0.1);color:var(--accent)">D-day +</div>
+        <div class="pill" id="date-pill" style="background:var(--bg);color:var(--text2);border:1px solid var(--border);cursor:default"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="screen active" id="sc-today">
+    <div class="card">
+      <div class="dday-hero">
+        <div class="dday-num" id="dn">—</div>
+        <div class="dday-unit" id="du"></div>
+        <div class="dday-meta"><div class="dday-gname" id="dgn">목표를 설정해보세요</div><div class="dday-gdate" id="dgd">우측 상단 D-day 버튼</div></div>
+        <div class="dday-edit" onclick="openModal('dday')">수정</div>
+      </div>
+      <div id="goal-tags-row" style="display:flex;gap:6px;flex-wrap:wrap"></div>
+    </div>
+    <div class="insight-banner">
+      <div class="ib-top"><div class="ib-icon">✦</div><div><div class="ib-title">오늘의 인사이트</div><div class="ib-body" id="ib-text">호르몬 탭에서 생리주기를 설정하면 맞춤 인사이트가 시작돼요.</div></div></div>
+      <div class="ib-actions" id="ib-actions"></div>
+    </div>
+    <div class="meal-box">
+      <div class="slabel">식단 & 일지 기록</div>
+      <div class="meal-input-row">
+        <textarea class="meal-ta" id="meal-ta" rows="2" placeholder="오늘 뭐 먹었나요? 운동, 몸 상태도 함께 ✍️"></textarea>
+        <div onclick="document.getElementById('photo-input').click()" class="meal-photo-btn">🖼</div>
+      </div>
+      <input type="file" id="photo-input" accept="image/*" multiple onchange="handlePhotoUpload(event)">
+      <div id="photo-preview-area" class="photo-preview-area"></div>
+      <div class="meal-btn-row">
+        <button class="meal-btn-del" onclick="clearMealInput()">✕</button>
+        <button class="meal-btn" id="meal-btn" onclick="submitLog()">분석 후 저장</button>
+      </div>
+      <div class="ai-hint">🖼 사진 버튼으로 음식 사진 첨부 시 AI가 자동 인식해요 (인터넷 필요)</div>
+      <div id="ai-resp-area"></div>
+    </div>
+    <div class="card">
+      <div class="slabel">컨디션</div>
+      <div class="cond-grid">
+        <div class="cond-card" id="cc-energy" onclick="openCondModal('energy')"><div class="cc-icon">🔋</div><div class="cc-label">에너지</div><div class="cc-val empty" id="cv-energy">탭해서 기록</div></div>
+        <div class="cond-card" id="cc-mood" onclick="openCondModal('mood')"><div class="cc-icon">🌤</div><div class="cc-label">기분</div><div class="cc-val empty" id="cv-mood">탭해서 기록</div></div>
+        <div class="cond-card" id="cc-bloat" onclick="openCondModal('bloat')"><div class="cc-icon">🫧</div><div class="cc-label">붓기</div><div class="cc-val empty" id="cv-bloat">탭해서 기록</div></div>
+        <div class="cond-card" id="cc-appetite" onclick="openCondModal('appetite')"><div class="cc-icon">🥄</div><div class="cc-label">식욕</div><div class="cc-val empty" id="cv-appetite">탭해서 기록</div></div>
+      </div>
+      <div class="slabel" style="margin-top:2px">수면 & 스트레스</div>
+      <div class="slider-row">
+        <div class="slider-lbl">🌙 수면</div>
+        <input type="range" class="slider" id="sl-sleep" min="3" max="12" step="0.5" value="7" oninput="document.getElementById('sv-sleep').textContent=this.value+'h'">
+        <div class="slider-val" id="sv-sleep">7h</div>
+      </div>
+      <div class="slider-row">
+        <div class="slider-lbl">〰 스트레스</div>
+        <input type="range" class="slider b" id="sl-stress" min="1" max="10" step="1" value="4" oninput="document.getElementById('sv-stress').textContent=this.value">
+        <div class="slider-val" id="sv-stress">4</div>
+      </div>
+      <div class="slabel" style="margin-top:4px">통증 부위</div>
+      <div class="chip-wrap" id="chips-pain">
+        <div class="chip" onclick="togglePain(this,'없음')">없음</div>
+        <div class="chip" onclick="togglePain(this,'허리')">허리</div>
+        <div class="chip" onclick="togglePain(this,'무릎')">무릎</div>
+        <div class="chip" onclick="togglePain(this,'골반')">골반</div>
+        <div class="chip" onclick="togglePain(this,'손목')">손목</div>
+        <div class="chip other-chip" onclick="togglePainOther()">+ 기타</div>
+      </div>
+      <div id="pain-other-row" class="custom-input-row" style="display:none">
+        <input class="custom-fi" id="pain-other-input" placeholder="직접 입력 (예: 오른쪽 어깨)" onkeydown="if(event.key==='Enter')addCustomPain()">
+        <button class="custom-add-btn" onclick="addCustomPain()">추가</button>
+      </div>
+      <div id="custom-pain-tags" class="chip-wrap" style="margin-top:6px"></div>
+      <div class="slabel" style="margin-top:10px">오늘의 증상</div>
+      <div class="chip-wrap" id="chips-symptom">
+        <div class="chip" onclick="toggleSymptom(this,'붓기')">붓기</div>
+        <div class="chip" onclick="toggleSymptom(this,'피로')">피로</div>
+        <div class="chip" onclick="toggleSymptom(this,'속쓰림')">속쓰림</div>
+        <div class="chip" onclick="toggleSymptom(this,'더부룩')">더부룩</div>
+        <div class="chip" onclick="toggleSymptom(this,'생리통')">생리통</div>
+        <div class="chip" onclick="toggleSymptom(this,'피부트러블')">피부트러블</div>
+        <div class="chip" onclick="toggleSymptom(this,'두근거림')">두근거림</div>
+        <div class="chip other-chip" onclick="toggleSymptomOther()">+ 기타</div>
+      </div>
+      <div id="symptom-other-row" class="custom-input-row" style="display:none">
+        <input class="custom-fi" id="symptom-other-input" placeholder="직접 입력 (예: 두통, 눈피로)" onkeydown="if(event.key==='Enter')addCustomSymptom()">
+        <button class="custom-add-btn" onclick="addCustomSymptom()">추가</button>
+      </div>
+      <div id="custom-symptom-tags" class="chip-wrap" style="margin-top:6px"></div>
+      <button class="save-btn g" onclick="saveCondition()">컨디션 저장</button>
+    </div>
+  </div>
+
+  <div class="screen" id="sc-log">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div style="font-family:'DM Serif Display',serif;font-size:20px">나의 기록</div>
+      <div style="font-size:11px;color:var(--text3)" id="log-count-lbl">0개</div>
+    </div>
+    <div class="log-filter-row">
+      <div class="lf-btn active" onclick="setLogFilter('all',this)">전체</div>
+      <div class="lf-btn" onclick="setLogFilter('photo',this)">🖼 사진</div>
+      <div class="lf-btn" onclick="setLogFilter('food',this)">식단</div>
+      <div class="lf-btn" onclick="setLogFilter('exercise',this)">운동</div>
+      <div class="lf-btn" onclick="setLogFilter('body',this)">컨디션</div>
+      <div class="lf-btn" onclick="setLogFilter('inbody',this)">인바디</div>
+    </div>
+    <div id="photo-gallery" style="display:none" class="photo-grid"></div>
+    <div id="log-tl"><div class="empty-st"><div class="ei">📋</div><p>아직 기록이 없어요.<br>오늘 탭에서 첫 기록을 남겨보세요!</p></div></div>
+  </div>
+
+  <div class="screen" id="sc-pattern">
+    <div style="font-family:'DM Serif Display',serif;font-size:20px;margin-bottom:4px">내 몸의 패턴</div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:14px" id="pattern-lbl">기록이 쌓이면 분석이 시작돼요</div>
+    <div id="pattern-content"><div class="empty-st"><div class="ei">📊</div><p>3개 이상 기록하면 패턴 분석이 시작돼요.</p></div></div>
+  </div>
+
+  <div class="screen" id="sc-hormone">
+    <div style="font-family:'DM Serif Display',serif;font-size:20px;margin-bottom:4px">호르몬 가이드</div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:12px" id="hormone-sub">생리주기를 설정하면 맞춤 추천이 시작돼요</div>
+    <div class="cs-row" id="cs-row" style="display:none">
+      <div class="cs-card"><div class="cs-num" id="cs-day">-</div><div class="cs-lbl">현재 주기일</div></div>
+      <div class="cs-card"><div class="cs-num" id="cs-next">-</div><div class="cs-lbl">다음 생리</div></div>
+      <div class="cs-card"><div class="cs-num" id="cs-len">-</div><div class="cs-lbl">평균 주기</div></div>
+    </div>
+    <div class="phase-bar" id="hphase-bar">
+      <div class="ps" style="flex:5;background:var(--menstrual);opacity:0.3"></div>
+      <div class="ps" style="flex:9;background:var(--follicular);opacity:0.3"></div>
+      <div class="ps" style="flex:3;background:var(--ovulation);opacity:0.3"></div>
+      <div class="ps" style="flex:12;background:var(--luteal);opacity:0.3"></div>
+    </div>
+    <button class="save-btn" style="margin-bottom:14px" onclick="openModal('cycle')">생리주기 설정</button>
+    <div id="hormone-content"></div>
+  </div>
+
+  <div class="screen" id="sc-settings">
+    <div style="font-family:'DM Serif Display',serif;font-size:22px;margin-bottom:4px">설정</div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:20px" id="settings-sub-display">프로필을 완성해보세요</div>
+    <div class="settings-section">📊 바디 스펙</div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:10px;line-height:1.7">각 항목을 탭해서 직접 입력하거나, 인바디 결과지로 한번에 입력하세요. 입력된 수치는 기록 탭에 자동 연동돼요.</div>
+    <div class="inbody-banner" onclick="openModal('inbody-photo')">
+      <div class="inbody-icon">📋</div>
+      <div><div class="inbody-title">인바디 결과지 사진으로 자동 입력</div><div class="inbody-sub">결과 용지를 촬영하면 AI가 모든 수치를 자동으로 읽어드려요 (인터넷 필요)</div></div>
+    </div>
+    <div class="body-spec-grid">
+      <div class="bs-card" onclick="openBodyField('height')"><div class="bs-label">키 <span>탭해서 입력</span></div><div class="bs-val" id="bv-height"><span class="bs-empty">미입력</span></div></div>
+      <div class="bs-card" onclick="openBodyField('weight')"><div class="bs-label">체중 <span>탭해서 입력</span></div><div class="bs-val" id="bv-weight"><span class="bs-empty">미입력</span></div></div>
+      <div class="bs-card" onclick="openBodyField('fat')"><div class="bs-label">체지방률 <span>탭해서 입력</span></div><div class="bs-val" id="bv-fat"><span class="bs-empty">미입력</span></div></div>
+      <div class="bs-card" onclick="openBodyField('muscle')"><div class="bs-label">골격근량 <span>탭해서 입력</span></div><div class="bs-val" id="bv-muscle"><span class="bs-empty">미입력</span></div></div>
+      <div class="bs-card" onclick="openBodyField('bmi')"><div class="bs-label">BMI <span>탭해서 입력</span></div><div class="bs-val" id="bv-bmi"><span class="bs-empty">미입력</span></div></div>
+      <div class="bs-card" onclick="openBodyField('bmr')"><div class="bs-label">기초대사량 <span>탭해서 입력</span></div><div class="bs-val" id="bv-bmr"><span class="bs-empty">미입력</span></div></div>
+    </div>
+    <div style="font-size:11px;color:var(--text3);margin-bottom:14px" id="body-last-updated"></div>
+    <div class="settings-section">🎯 목표 설정</div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:10px;line-height:1.7">입력한 목표는 패턴 탭의 인사이트와 오늘 탭의 AI 조언에 반영돼요.</div>
+    <div class="card" style="margin-bottom:0">
+      <div class="settings-row"><div><div class="sr-label">목표 체중</div><div class="sr-sub" id="sr-goal-weight">미설정</div></div><div class="sr-edit" onclick="openModal('goal-weight')">설정</div></div>
+      <div class="settings-row"><div><div class="sr-label">운동 목표</div><div class="sr-sub" id="sr-goal-exercise">미설정</div></div><div class="sr-edit" onclick="openModal('goal-exercise')">설정</div></div>
+      <div class="settings-row"><div><div class="sr-label">수면 목표</div><div class="sr-sub" id="sr-goal-sleep">미설정</div></div><div class="sr-edit" onclick="openModal('goal-sleep')">설정</div></div>
+    </div>
+    <div class="settings-section">📤 데이터 내보내기</div>
+    <div class="card">
+      <div style="font-size:12px;color:var(--text2);margin-bottom:12px;line-height:1.7">식단, 컨디션, 수면, 스트레스, 생리주기, 인바디 데이터가 모두 포함된 엑셀 파일로 내보낼 수 있어요.</div>
+      <button class="export-btn" onclick="exportExcel()">📊 엑셀(CSV)로 내보내기</button>
+      <button class="export-btn orange" onclick="exportJSON()">💾 전체 백업 (JSON)</button>
+    </div>
+    <div class="settings-section">📦 데이터 관리</div>
+    <div class="card">
+      <div class="settings-row"><div><div class="sr-label">총 기록 수</div></div><div class="sr-value" id="sr-total-logs">0개</div></div>
+      <div class="settings-row"><div><div class="sr-label">저장 용량</div></div><div class="sr-value" id="sr-storage-size">-</div></div>
+      <div class="settings-row"><div><div class="sr-label">백업 파일 복원</div><div class="sr-sub">JSON 백업 파일로 데이터를 불러와요</div></div><div class="sr-edit" onclick="document.getElementById('restore-input').click()">복원</div></div>
+      <input type="file" id="restore-input" accept=".json" onchange="restoreJSON(event)">
+      <div class="settings-row"><div><div class="sr-label">데이터 초기화</div><div class="sr-sub">로컬 저장 데이터 전체 삭제</div></div><div class="sr-edit" onclick="clearAllData()" style="color:#C4B0D0;border-color:#C4B0D0">초기화</div></div>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="switchTab('today',this)"><div class="nav-icon">☀️</div><div class="nav-label">오늘</div></div>
+    <div class="nav-item" onclick="switchTab('log',this)"><div class="nav-icon">📓</div><div class="nav-label">기록</div></div>
+    <div class="nav-item" onclick="switchTab('pattern',this)"><div class="nav-icon">🔬</div><div class="nav-label">패턴</div></div>
+    <div class="nav-item" onclick="switchTab('hormone',this)"><div class="nav-icon">🌿</div><div class="nav-label">호르몬</div></div>
+    <div class="nav-item" onclick="switchTab('settings',this)"><div class="nav-icon">⚙️</div><div class="nav-label">설정</div></div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="modal-bg" id="modal-dday" style="display:none" onclick="bgClose(event,'modal-dday')">
+<div class="modal"><div class="modal-handle"></div><div class="modal-title">목표 D-day 설정</div>
+<div class="fl">목표 이름</div><input class="fi" id="goal-name-in" placeholder="예: 목표 체중 달성, 제주 여행" type="text">
+<div class="fl">목표일</div><input class="fi" id="goal-date-in" type="date">
+<div class="fl">목표 태그</div>
+<div class="mopts"><div class="mopt" onclick="toggleMopt(this)">⚖️ 체중</div><div class="mopt" onclick="toggleMopt(this)">💪 근력</div><div class="mopt" onclick="toggleMopt(this)">🏃 체력</div><div class="mopt" onclick="toggleMopt(this)">🥗 식단</div><div class="mopt" onclick="toggleMopt(this)">✈️ 여행</div><div class="mopt" onclick="toggleMopt(this)">🎯 이벤트</div></div>
+<button class="mbtn" onclick="saveDday()">저장하기</button></div></div>
+
+<div class="modal-bg" id="modal-cycle" style="display:none" onclick="bgClose(event,'modal-cycle')">
+<div class="modal"><div class="modal-handle"></div><div class="modal-title">생리주기 설정</div><div class="modal-sub">마지막 생리 시작일과 평균 주기를 입력하세요.</div>
+<div class="fl">마지막 생리 시작일</div><input class="fi" id="cycle-start-in" type="date">
+<div class="fl">평균 생리 주기 (일)</div><input class="fi" id="cycle-len-in" type="number" value="28" min="21" max="45">
+<div class="fl">생리 기간 (일)</div><input class="fi" id="period-len-in" type="number" value="5" min="2" max="10">
+<button class="mbtn g" onclick="saveCycle()">저장하기</button></div></div>
+
+<div class="modal-bg" id="modal-cond" style="display:none" onclick="bgClose(event,'modal-cond')">
+<div class="modal"><div class="modal-handle"></div><div class="modal-title" id="cond-modal-title">컨디션</div>
+<div class="mopts" id="cond-opts"></div>
+<button class="mbtn" onclick="saveCond()">선택 완료</button></div></div>
+
+<div class="modal-bg" id="modal-body-field" style="display:none" onclick="bgClose(event,'modal-body-field')">
+<div class="modal"><div class="modal-handle"></div>
+<div class="modal-title" id="bf-title">입력</div>
+<div class="modal-sub" id="bf-sub"></div>
+<div class="single-field-wrap">
+  <input class="fi" id="bf-input" type="number" step="0.1" onkeydown="if(event.key==='Enter')saveBodyField()">
+  <div class="field-unit" id="bf-unit"></div>
+</div>
+<button class="mbtn b" onclick="saveBodyField()">저장</button></div></div>
+
+<div class="modal-bg" id="modal-inbody-photo" style="display:none" onclick="bgClose(event,'modal-inbody-photo')">
+<div class="modal"><div class="modal-handle"></div><div class="modal-title">인바디 결과지 촬영</div>
+<div class="modal-sub">결과 용지를 촬영하거나 사진을 업로드하면 AI가 수치를 자동으로 읽어드려요.</div>
+<div class="photo-upload-area" onclick="document.getElementById('inbody-photo-input').click()">
+  <div class="pua-icon">📋</div><div class="pua-title">결과지 사진 업로드</div><div class="pua-sub">클릭해서 사진 선택 또는 카메라 촬영</div>
+</div>
+<input type="file" id="inbody-photo-input" accept="image/*" onchange="analyzeInbody(event)">
+<img id="inbody-preview" class="photo-big" style="display:none">
+<div id="inbody-result-area"></div>
+<button class="mbtn b" id="inbody-save-btn" style="display:none" onclick="saveInbodyResult()">이 수치로 저장하기</button></div></div>
+
+<div class="modal-bg" id="modal-goal-weight" style="display:none" onclick="bgClose(event,'modal-goal-weight')">
+<div class="modal"><div class="modal-handle"></div><div class="modal-title">목표 체중</div>
+<div class="single-field-wrap"><input class="fi" id="gw-in" type="number" placeholder="예: 58" step="0.1"><div class="field-unit">kg</div></div>
+<button class="mbtn" onclick="saveGoalWeight()">저장</button></div></div>
+
+<div class="modal-bg" id="modal-goal-exercise" style="display:none" onclick="bgClose(event,'modal-goal-exercise')">
+<div class="modal"><div class="modal-handle"></div><div class="modal-title">운동 목표</div>
+<div class="fl">주간 목표</div>
+<div class="mopts" id="ex-goal-opts"><div class="mopt" onclick="toggleMopt(this)">주 2회</div><div class="mopt" onclick="toggleMopt(this)">주 3회</div><div class="mopt" onclick="toggleMopt(this)">주 4회</div><div class="mopt" onclick="toggleMopt(this)">주 5회</div><div class="mopt" onclick="toggleMopt(this)">매일</div></div>
+<div class="fl">선호 운동</div>
+<div class="mopts" id="ex-type-opts"><div class="mopt" onclick="toggleMopt(this)">근력</div><div class="mopt" onclick="toggleMopt(this)">유산소</div><div class="mopt" onclick="toggleMopt(this)">자이로토닉</div><div class="mopt" onclick="toggleMopt(this)">요가</div><div class="mopt" onclick="toggleMopt(this)">필라테스</div><div class="mopt" onclick="toggleMopt(this)">홈트</div></div>
+<button class="mbtn" onclick="saveGoalExercise()">저장</button></div></div>
+
+<div class="modal-bg" id="modal-goal-sleep" style="display:none" onclick="bgClose(event,'modal-goal-sleep')">
+<div class="modal"><div class="modal-handle"></div><div class="modal-title">수면 목표</div>
+<div class="mopts"><div class="mopt" onclick="toggleMopt(this)">6시간</div><div class="mopt" onclick="toggleMopt(this)">7시간</div><div class="mopt" onclick="toggleMopt(this)">8시간</div><div class="mopt" onclick="toggleMopt(this)">8시간+</div></div>
+<button class="mbtn" onclick="saveGoalSleep()">저장</button></div></div>
+
+<script>
+const SK='mome_v3_data';
+const S={goal:{name:'',date:'',tags:[]},cycle:{start:null,len:28,periodLen:5},body:{height:null,weight:null,fat:null,muscle:null,bmi:null,bmr:null,date:null},goals:{weight:null,exercise:null,sleep:null},logs:[],cond:{energy:null,mood:null,bloat:null,appetite:null,sleep:7,stress:4,pain:[],customPain:[],symptom:[],customSymptom:[]},editCond:null,tempCondVal:null,pendingPhotos:[],inbodyTemp:null,editingBodyField:null,logFilter:'all'};
+const CO={energy:{opts:['매우낮음','낮음','보통','좋음','최고'],icons:['😴','😪','😐','😊','🔥']},mood:{opts:['우울','예민','보통','좋음','최고'],icons:['😔','😤','😐','🙂','😄']},bloat:{opts:['없음','약간','보통','심함'],icons:['✨','💧','🌊','🫧']},appetite:{opts:['없음','낮음','보통','높음','폭식충동'],icons:['🚫','⬇️','😐','⬆️','🤤']}};
+const PH={menstrual:{n:'월경기',c:'var(--menstrual)',tc:'#A05050',e:'🔴',r:'D1-5'},follicular:{n:'난포기',c:'var(--follicular)',tc:'#4A7A47',e:'🟢',r:'D6-13'},ovulation:{n:'배란기',c:'var(--ovulation)',tc:'#8A6A20',e:'🟡',r:'D14-16'},luteal:{n:'황체기',c:'var(--luteal)',tc:'#5A5A8A',e:'🟣',r:'D17+'}};
+const BF={height:{label:'키',unit:'cm',ph:'예: 163'},weight:{label:'체중',unit:'kg',ph:'예: 61.5'},fat:{label:'체지방률',unit:'%',ph:'예: 24.3'},muscle:{label:'골격근량',unit:'kg',ph:'예: 22.1'},bmi:{label:'BMI',unit:'',ph:'예: 23.1'},bmr:{label:'기초대사량',unit:'kcal',ph:'예: 1380',step:'1'}};
+
+function persist(){try{const d={goal:S.goal,cycle:S.cycle,body:S.body,goals:S.goals,logs:S.logs.map(l=>({...l,photos:(l.photos||[]).map(p=>p.length>50000?p.slice(0,50000):p)}))};localStorage.setItem(SK,JSON.stringify(d));updateSz();}catch(e){if(e.name==='QuotaExceededError'){localStorage.setItem(SK,JSON.stringify({goal:S.goal,cycle:S.cycle,body:S.body,goals:S.goals,logs:S.logs.map(l=>({...l,photos:[]}))}));}}}
+function hydrate(){try{const r=localStorage.getItem(SK);if(r){const d=JSON.parse(r);if(d.goal)S.goal=d.goal;if(d.cycle)S.cycle=d.cycle;if(d.body)S.body=d.body;if(d.goals)S.goals=d.goals;if(d.logs)S.logs=d.logs;}}catch(e){}refreshAll();}
+function updateSz(){const el=document.getElementById('sr-storage-size');if(!el)return;try{const s=new Blob([localStorage.getItem(SK)||'']).size;el.textContent=s>1048576?`${(s/1048576).toFixed(1)}MB`:`${(s/1024).toFixed(0)}KB`;}catch(e){}}
+function cDay(){if(!S.cycle.start)return null;const s=new Date(S.cycle.start);s.setHours(0,0,0,0);const t=new Date();t.setHours(0,0,0,0);let d=Math.floor((t-s)/86400000)+1;while(d>S.cycle.len)d-=S.cycle.len;return Math.max(1,d);}
+function gPhase(d){if(!d)return null;if(d<=S.cycle.periodLen)return'menstrual';if(d<=13)return'follicular';if(d<=16)return'ovulation';return'luteal';}
+function d2Next(d){return d?S.cycle.len-d+1:null;}
+function calcDD(){if(!S.goal.date)return null;const t=new Date();t.setHours(0,0,0,0);const g=new Date(S.goal.date);g.setHours(0,0,0,0);return Math.ceil((g-t)/86400000);}
+
+function refreshAll(){
+  const now=new Date();
+  document.getElementById('date-pill').textContent=`${now.getMonth()+1}/${now.getDate()} (${['일','월','화','수','목','금','토'][now.getDay()]})`;
+  refreshDD();refreshInsight();refreshSettings();renderTimeline();renderPattern();
+  document.getElementById('log-count-lbl').textContent=`총 ${S.logs.length}개`;
+  document.getElementById('sr-total-logs').textContent=`${S.logs.length}개`;
+  updateSz();
+}
+function refreshDD(){
+  const dd=calcDD();const pill=document.getElementById('dday-pill');
+  if(dd!==null){if(dd>0){pill.textContent=`D-${dd}`;document.getElementById('dn').textContent=dd;document.getElementById('du').textContent='일 남았어요';}else if(dd===0){pill.textContent='D-DAY!';document.getElementById('dn').textContent='오늘!';document.getElementById('du').textContent='';}else{pill.textContent=`D+${Math.abs(dd)}`;document.getElementById('dn').textContent=Math.abs(dd);document.getElementById('du').textContent='일 지났어요';}document.getElementById('dgn').textContent=S.goal.name||'목표';document.getElementById('dgd').textContent=S.goal.date;}else{document.getElementById('dn').textContent='—';document.getElementById('du').textContent='';document.getElementById('dgn').textContent='목표를 설정해보세요';document.getElementById('dgd').textContent='우측 상단 D-day 버튼';}
+  document.getElementById('goal-tags-row').innerHTML=S.goal.tags.map(t=>`<span style="padding:4px 11px;background:rgba(74,144,217,0.09);color:var(--accent);border-radius:14px;font-size:11px;font-weight:600">${t}</span>`).join('');
+}
+function refreshInsight(){
+  const d=cDay();const ph=gPhase(d);
+  const gw=S.goals.weight;const bw=S.body.weight;
+  let gt='';if(gw&&bw){const diff=(bw-gw).toFixed(1);if(diff>0)gt=` 목표 체중까지 <strong>${diff}kg</strong> 남았어요.`;}
+  const map={menstrual:{t:`<strong>월경기 ${d}일차</strong>예요. 에너지가 낮은 시기 — 따뜻한 음식과 스트레칭을 권해요. <strong>저염 식사</strong>로 붓기를 관리하세요.${gt}`,a:['따뜻한 물','저염 식사','스트레칭','철분 보충']},follicular:{t:`<strong>난포기!</strong> 에스트로겐 상승 — 에너지·집중력 UP. 식욕 낮아 식단 관리 황금기. <strong>관절 워밍업 20분</strong> 필수.${gt}`,a:['근력 최적기','워밍업 필수','단백질 집중','기록 황금기']},ovulation:{t:`<strong>배란기</strong>예요. 에스트로겐 피크! 고강도 운동 가능. <strong>자세와 폼</strong>에 신경 써요.${gt}`,a:['고강도 OK','자세 교정','수분 충분히','단백질+채소']},luteal:{t:`<strong>황체기</strong>예요. 단 것이 당기고 붓기 올 수 있어요. <strong>저염 식사와 충분한 수면</strong>이 핵심.${gt}`,a:['저염 필수','단 것 대체','충분한 수면','가벼운 유산소']}};  if(ph){document.getElementById('ib-text').innerHTML=map[ph].t;document.getElementById('ib-actions').innerHTML=map[ph].a.map(a=>`<div class="ib-tag">${a}</div>`).join('');}
+  else{document.getElementById('ib-text').textContent='호르몬 탭에서 생리주기를 설정하면 맞춤 인사이트가 시작돼요.';document.getElementById('ib-actions').innerHTML='';}
+}
+function refreshSettings(){
+  const b=S.body;const c=b.height&&b.weight?(b.weight/((b.height/100)**2)).toFixed(1):null;
+  document.getElementById('bv-height').innerHTML=b.height?`${b.height}<span>cm</span>`:'<span class="bs-empty">미입력</span>';
+  document.getElementById('bv-weight').innerHTML=b.weight?`${b.weight}<span>kg</span>`:'<span class="bs-empty">미입력</span>';
+  document.getElementById('bv-fat').innerHTML=b.fat?`${b.fat}<span>%</span>`:'<span class="bs-empty">미입력</span>';
+  document.getElementById('bv-muscle').innerHTML=b.muscle?`${b.muscle}<span>kg</span>`:'<span class="bs-empty">미입력</span>';
+  document.getElementById('bv-bmi').innerHTML=b.bmi?`${b.bmi}`:c?`${c}`:'<span class="bs-empty">미입력</span>';
+  document.getElementById('bv-bmr').innerHTML=b.bmr?`${b.bmr}<span>kcal</span>`:'<span class="bs-empty">미입력</span>';
+  if(b.date)document.getElementById('body-last-updated').textContent=`마지막 측정일: ${b.date}`;
+  document.getElementById('sr-goal-weight').textContent=S.goals.weight?`${S.goals.weight}kg`:'미설정';
+  document.getElementById('sr-goal-exercise').textContent=S.goals.exercise||'미설정';
+  document.getElementById('sr-goal-sleep').textContent=S.goals.sleep||'미설정';
+  const sub=b.weight?`${b.weight}kg${b.fat?' · 체지방 '+b.fat+'%':''}${b.muscle?' · 근육 '+b.muscle+'kg':''}`:S.goals.weight?`목표 체중 ${S.goals.weight}kg`:'프로필을 완성해보세요';
+  document.getElementById('settings-sub-display').textContent=sub;
+}
+
+function openBodyField(f){
+  S.editingBodyField=f;const fd=BF[f];
+  document.getElementById('bf-title').textContent=fd.label+' 입력';
+  document.getElementById('bf-sub').textContent=`현재: ${S.body[f]?S.body[f]+fd.unit:'미입력'}`;
+  document.getElementById('bf-input').placeholder=fd.ph;
+  document.getElementById('bf-input').step=fd.step||'0.1';
+  document.getElementById('bf-input').value=S.body[f]||'';
+  document.getElementById('bf-unit').textContent=fd.unit;
+  openModal('body-field');
+  setTimeout(()=>document.getElementById('bf-input').focus(),300);
+}
+function saveBodyField(){
+  const v=parseFloat(document.getElementById('bf-input').value);
+  if(!isNaN(v)&&v>0){S.body[S.editingBodyField]=v;if(!S.body.date)S.body.date=new Date().toISOString().split('T')[0];persist();refreshSettings();}
+  closeModal('body-field');
+}
+
+function handlePhotoUpload(e){Array.from(e.target.files).forEach(f=>{const r=new FileReader();r.onload=ev=>{S.pendingPhotos.push(ev.target.result);renderPP();};r.readAsDataURL(f);});e.target.value='';}
+function renderPP(){document.getElementById('photo-preview-area').innerHTML=S.pendingPhotos.map((p,i)=>`<div class="photo-thumb-wrap"><img class="photo-thumb" src="${p}"><div class="photo-rm" onclick="removePhoto(${i})">×</div></div>`).join('');}
+function removePhoto(i){S.pendingPhotos.splice(i,1);renderPP();}
+function clearMealInput(){document.getElementById('meal-ta').value='';S.pendingPhotos=[];renderPP();document.getElementById('ai-resp-area').innerHTML='';}
+
+async function submitLog(){
+  const text=document.getElementById('meal-ta').value.trim();
+  const photos=[...S.pendingPhotos];
+  if(!text&&!photos.length)return;
+  const btn=document.getElementById('meal-btn');btn.disabled=true;btn.innerHTML='<span class="spin"></span>';
+  const d=cDay();const ph=gPhase(d);
+  const today=new Date().toISOString().split('T')[0];
+  const ap=[...S.cond.pain,...S.cond.customPain];
+  const as=[...S.cond.symptom,...S.cond.customSymptom];
+  const cs={...S.cond,pain:ap,customPain:[...S.cond.customPain],symptom:as,customSymptom:[...S.cond.customSymptom],sleep:parseFloat(document.getElementById('sl-sleep').value),stress:parseInt(document.getElementById('sl-stress').value)};
+  const uc=[];
+  photos.forEach(p=>{const b=p.split(',')[1];const m=p.split(';')[0].split(':')[1];uc.push({type:'image',source:{type:'base64',media_type:m,data:b}});});
+  const bc=S.body.weight?`(체중 ${S.body.weight}kg, 목표 ${S.goals.weight?S.goals.weight+'kg':'미설정'})`:'';
+  uc.push({type:'text',text:`생리주기 D+${d||'?'}(${ph||'미설정'}) ${bc}\n기록: "${text||'(사진만)'}"\nJSON만 출력:{"tags":{"food":[],"exercise":[],"body":[],"mood":[],"sleep":[],"stress":[]},"summary":"20자이내","tip":"1문장 조언"}`});
+  try{
+    const resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:600,system:'여성 건강 기록 AI. JSON만 출력.',messages:[{role:'user',content:uc}]})});
+    const data=await resp.json();
+    let parsed=null;try{parsed=JSON.parse(data.content.map(c=>c.text||'').join('').replace(/```json|```/g,'').trim());}catch(e){}
+    const entry={id:Date.now(),date:today,cd:d,ph,raw:text,parsed,cond:cs,photos};
+    S.logs.unshift(entry);persist();refreshAll();
+    const at=[...(parsed?.tags?.food||[]).map(t=>({t,c:'food'})),...(parsed?.tags?.exercise||[]).map(t=>({t,c:'exercise'})),...(parsed?.tags?.body||[]).map(t=>({t,c:'body'})),...(parsed?.tags?.mood||[]).map(t=>({t,c:'mood'}))];
+    document.getElementById('ai-resp-area').innerHTML=`<div class="ai-resp"><div class="ai-resp-label">✦ AI 분석 완료 · 저장됨</div>${parsed?.tip?`<div style="font-size:13px;margin-bottom:5px">${parsed.tip}</div>`:''}<div class="tag-row">${at.map(({t,c})=>`<span class="tag ${c}">${t}</span>`).join('')}</div></div>`;
+    document.getElementById('meal-ta').value='';S.pendingPhotos=[];renderPP();
+  }catch(e){
+    const entry={id:Date.now(),date:today,cd:d,ph,raw:text,parsed:null,cond:cs,photos};
+    S.logs.unshift(entry);persist();refreshAll();
+    document.getElementById('ai-resp-area').innerHTML=`<div class="ai-resp">💾 저장됐어요. (인터넷 연결 시 AI 분석 가능)</div>`;
+  }
+  btn.disabled=false;btn.textContent='분석 후 저장';
+}
+
+async function analyzeInbody(e){
+  const file=e.target.files[0];if(!file)return;
+  const reader=new FileReader();
+  reader.onload=async ev=>{
+    const src=ev.target.result;
+    document.getElementById('inbody-preview').src=src;document.getElementById('inbody-preview').style.display='block';
+    const ra=document.getElementById('inbody-result-area');
+    ra.innerHTML=`<div style="text-align:center;padding:16px;font-size:13px;color:var(--text2)"><span class="spin" style="border-color:rgba(123,143,166,0.3);border-top-color:var(--accent3)"></span><br><br>인바디 수치 분석 중...</div>`;
+    try{
+      const b=src.split(',')[1];const m=src.split(';')[0].split(':')[1];
+      const resp=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:400,system:'인바디 결과지 수치 추출. JSON만 출력.',messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:m,data:b}},{type:'text',text:'인바디 결과지에서 수치 추출. JSON: {"height":null,"weight":null,"fat":null,"muscle":null,"bmi":null,"bmr":null,"date":null}'}]}]})});
+      const data=await resp.json();
+      let p=null;try{p=JSON.parse(data.content.map(c=>c.text||'').join('').replace(/```json|```/g,'').trim());}catch(e){}
+      if(p){S.inbodyTemp=p;ra.innerHTML=`<div class="card" style="margin-top:0"><div class="slabel">인식된 수치</div><div class="body-spec-grid">${[['키',p.height,'cm'],['체중',p.weight,'kg'],['체지방률',p.fat,'%'],['골격근량',p.muscle,'kg'],['BMI',p.bmi,''],['기초대사량',p.bmr,'kcal']].map(([l,v,u])=>`<div class="bs-card" style="cursor:default"><div class="bs-label">${l}</div><div class="bs-val">${v||'—'}<span>${v?u:''}</span></div></div>`).join('')}</div></div>`;document.getElementById('inbody-save-btn').style.display='block';}
+      else ra.innerHTML=`<div style="padding:12px;color:#A05050;font-size:13px">수치를 읽지 못했어요. 각 항목을 직접 탭해서 입력해주세요.</div>`;
+    }catch(e){ra.innerHTML=`<div style="padding:12px;color:#A05050;font-size:13px">인터넷 연결을 확인해주세요.</div>`;}
+  };
+  reader.readAsDataURL(file);e.target.value='';
+}
+function saveInbodyResult(){
+  if(!S.inbodyTemp)return;
+  Object.assign(S.body,S.inbodyTemp);S.body.date=S.inbodyTemp.date||new Date().toISOString().split('T')[0];
+  const d=cDay();const ph=gPhase(d);
+  S.logs.unshift({id:Date.now(),date:new Date().toISOString().split('T')[0],cd:d,ph,raw:'',parsed:null,photos:[],type:'inbody',inbody:{...S.body}});
+  persist();refreshSettings();refreshAll();closeModal('inbody-photo');
+}
+
+function openCondModal(type){S.editCond=type;S.tempCondVal=S.cond[type];const lbl={energy:'에너지',mood:'기분',bloat:'붓기',appetite:'식욕'};document.getElementById('cond-modal-title').textContent=lbl[type];document.getElementById('cond-opts').innerHTML=CO[type].opts.map((o,i)=>`<div class="mopt ${S.tempCondVal===o?'sel':''}" onclick="selOpt(this,'${o}')">${CO[type].icons[i]} ${o}</div>`).join('');openModal('cond');}
+function selOpt(el,val){document.querySelectorAll('#cond-opts .mopt').forEach(m=>m.classList.remove('sel'));el.classList.add('sel');S.tempCondVal=val;}
+function saveCond(){if(!S.editCond||!S.tempCondVal){closeModal('cond');return;}S.cond[S.editCond]=S.tempCondVal;document.getElementById(`cc-${S.editCond}`).classList.add('sel');const v=document.getElementById(`cv-${S.editCond}`);v.textContent=S.tempCondVal;v.classList.remove('empty');closeModal('cond');}
+
+function togglePain(el,val){if(val==='없음'){S.cond.pain=[];document.querySelectorAll('#chips-pain .chip:not(.other-chip)').forEach(c=>c.classList.remove('active'));el.classList.add('active');return;}document.querySelector('#chips-pain .chip')?.classList.remove('active');el.classList.toggle('active');S.cond.pain=[...document.querySelectorAll('#chips-pain .chip.active')].map(c=>c.textContent.trim());}
+function togglePainOther(){const r=document.getElementById('pain-other-row');r.style.display=r.style.display==='none'?'flex':'none';if(r.style.display==='flex')setTimeout(()=>document.getElementById('pain-other-input').focus(),100);}
+function addCustomPain(){const v=document.getElementById('pain-other-input').value.trim();if(!v)return;if(!S.cond.customPain.includes(v)){S.cond.customPain.push(v);renderCPT();}document.getElementById('pain-other-input').value='';}
+function renderCPT(){document.getElementById('custom-pain-tags').innerHTML=S.cond.customPain.map((p,i)=>`<div class="chip active">${p}<span onclick="rmCP(${i})" style="margin-left:4px;opacity:0.7;cursor:pointer">×</span></div>`).join('');}
+function rmCP(i){S.cond.customPain.splice(i,1);renderCPT();}
+
+function toggleSymptom(el,val){el.classList.toggle('active');S.cond.symptom=[...document.querySelectorAll('#chips-symptom .chip.active:not(.other-chip)')].map(c=>c.textContent.trim());}
+function toggleSymptomOther(){const r=document.getElementById('symptom-other-row');r.style.display=r.style.display==='none'?'flex':'none';if(r.style.display==='flex')setTimeout(()=>document.getElementById('symptom-other-input').focus(),100);}
+function addCustomSymptom(){const v=document.getElementById('symptom-other-input').value.trim();if(!v)return;if(!S.cond.customSymptom.includes(v)){S.cond.customSymptom.push(v);renderCST();}document.getElementById('symptom-other-input').value='';}
+function renderCST(){document.getElementById('custom-symptom-tags').innerHTML=S.cond.customSymptom.map((s,i)=>`<div class="chip active">${s}<span onclick="rmCS(${i})" style="margin-left:4px;opacity:0.7;cursor:pointer">×</span></div>`).join('');}
+function rmCS(i){S.cond.customSymptom.splice(i,1);renderCST();}
+
+async function saveCondition(){
+  const today=new Date().toISOString().split('T')[0];const d=cDay();const ph=gPhase(d);
+  const ap=[...S.cond.pain,...S.cond.customPain];const as=[...S.cond.symptom,...S.cond.customSymptom];
+  const cs={...S.cond,pain:ap,customPain:[...S.cond.customPain],symptom:as,customSymptom:[...S.cond.customSymptom],sleep:parseFloat(document.getElementById('sl-sleep').value),stress:parseInt(document.getElementById('sl-stress').value)};
+  const ex=S.logs.find(l=>l.date===today&&!l.type);
+  if(ex)ex.cond=cs;else S.logs.unshift({id:Date.now(),date:today,cd:d,ph,raw:'',parsed:null,cond:cs,photos:[]});
+  persist();renderTimeline();const btn=event.target;btn.textContent='✓ 저장됨';setTimeout(()=>btn.textContent='컨디션 저장',1500);
+}
+
+function setLogFilter(f,el){S.logFilter=f;document.querySelectorAll('.lf-btn').forEach(b=>b.classList.remove('active'));el.classList.add('active');const pg=document.getElementById('photo-gallery');if(f==='photo'){pg.style.display='grid';renderPG();}else pg.style.display='none';renderTimeline();}
+function renderPG(){const pg=document.getElementById('photo-gallery');const ap=[];S.logs.forEach(l=>(l.photos||[]).forEach(p=>ap.push({p,date:l.date,food:(l.parsed?.tags?.food||[]).join(', ')})));if(!ap.length){pg.style.display='none';return;}pg.innerHTML=ap.map(({p,date,food})=>`<div class="photo-grid-item"><img src="${p}" loading="lazy"><div class="photo-grid-overlay">${food||date}</div></div>`).join('');}
+
+function renderTimeline(){
+  const el=document.getElementById('log-tl');
+  let logs=[...S.logs];
+  if(S.logFilter==='photo')logs=logs.filter(l=>l.photos&&l.photos.length);
+  else if(S.logFilter==='food')logs=logs.filter(l=>l.parsed?.tags?.food?.length||(l.raw&&/먹|식사|아침|점심|저녁|간식/.test(l.raw)));
+  else if(S.logFilter==='exercise')logs=logs.filter(l=>l.parsed?.tags?.exercise?.length||(l.raw&&/운동|홈트|자이로|요가|근력|유산소/.test(l.raw)));
+  else if(S.logFilter==='body')logs=logs.filter(l=>!l.type&&l.cond&&(l.cond.energy||l.cond.pain?.length));
+  else if(S.logFilter==='inbody')logs=logs.filter(l=>l.type==='inbody');
+  if(!logs.length){el.innerHTML=`<div class="empty-st"><div class="ei">${S.logFilter==='inbody'?'📊':S.logFilter==='photo'?'🖼':'📋'}</div><p>${S.logFilter==='inbody'?'인바디 기록이 없어요.<br>설정 탭에서 입력하면 여기에 표시돼요.':'아직 기록이 없어요.'}</p></div>`;return;}
+  el.innerHTML=logs.map(log=>{
+    if(log.type==='inbody'){const ib=log.inbody||{};return `<div class="tl-item inbody-entry"><div class="tl-left"><div class="tl-d">${log.cd?`D+${log.cd}`:''}</div><div class="tl-d">${log.date?.slice(5)||''}</div><span class="tl-dot" style="background:var(--accent3)"></span></div><div class="tl-content"><div class="tl-raw" style="font-weight:600;color:var(--accent3)">📊 인바디 측정</div><div class="inbody-grid">${[['키',ib.height,'cm'],['체중',ib.weight,'kg'],['체지방',ib.fat,'%'],['골격근',ib.muscle,'kg'],['BMI',ib.bmi,''],['기초대사',ib.bmr,'kcal']].map(([l,v,u])=>v?`<div class="inbody-cell"><div class="inbody-cell-label">${l}</div><div class="inbody-cell-val">${v}<span class="inbody-cell-unit">${u}</span></div></div>`:'').filter(Boolean).join('')}</div></div></div>`;}
+    const pi=log.ph?PH[log.ph]:null;
+    const at=[...(log.parsed?.tags?.food||[]).map(t=>({t,c:'food'})),...(log.parsed?.tags?.exercise||[]).map(t=>({t,c:'exercise'})),...(log.parsed?.tags?.body||[]).map(t=>({t,c:'body'})),...(log.parsed?.tags?.mood||[]).map(t=>({t,c:'mood'}))];
+    if(log.cond?.pain?.length&&!log.cond.pain.includes('없음'))at.push(...log.cond.pain.map(p=>({t:`통증:${p}`,c:'body'})));
+    if(log.cond?.symptom?.length)at.push(...log.cond.symptom.filter(s=>s!=='없음').map(s=>({t:s,c:'body'})));
+    if(log.cond?.energy)at.push({t:`에너지:${log.cond.energy}`,c:'mood'});
+    if(log.cond?.sleep)at.push({t:`수면:${log.cond.sleep}h`,c:'sleep'});
+    if(log.cond?.stress)at.push({t:`스트레스:${log.cond.stress}`,c:'stress'});
+    return `<div class="tl-item"><div class="tl-left"><div class="tl-d">${log.cd?`D+${log.cd}`:''}</div><div class="tl-d">${log.date?.slice(5)||''}</div>${pi?`<span class="tl-dot" style="background:${pi.c}"></span>`:''}</div><div class="tl-content">${log.raw?`<div class="tl-raw">${log.raw}</div>`:''}<div class="tl-tags">${at.map(({t,c})=>`<span class="tag ${c}">${t}</span>`).join('')}${log.parsed?.summary?`<span class="tag cycle">${log.parsed.summary}</span>`:''}</div>${(log.photos||[]).length?`<div class="tl-photo-row">${log.photos.map(p=>`<img class="tl-photo" src="${p}" loading="lazy">`).join('')}</div>`:''}</div></div>`;
+  }).join('');
+}
+
+function renderPattern(){
+  const el=document.getElementById('pattern-content');const pl=document.getElementById('pattern-lbl');
+  const rl=S.logs.filter(l=>!l.type);
+  if(rl.length<3){el.innerHTML=`<div class="empty-st"><div class="ei">📊</div><p>현재 <span style="color:var(--accent);font-weight:700">${rl.length}개</span> 기록 중<br>3개부터 패턴 분석 시작!</p></div>`;return;}
+  const byPh={menstrual:[],follicular:[],ovulation:[],luteal:[]};rl.forEach(l=>{if(l.ph&&byPh[l.ph])byPh[l.ph].push(l);});
+  const phases=['menstrual','follicular','ovulation','luteal'];
+  const phC={menstrual:'var(--menstrual)',follicular:'var(--follicular)',ovulation:'var(--ovulation)',luteal:'var(--luteal)'};
+  const phL={menstrual:'월경기\nD1-5',follicular:'난포기\nD6-13',ovulation:'배란기\nD14-16',luteal:'황체기\nD17+'};
+  const eR={},pR={},sR={};
+  phases.forEach(p=>{const ls=byPh[p];eR[p]=ls.length?Math.round(ls.filter(l=>l.parsed?.tags?.exercise?.length||(l.raw&&/운동|홈트|자이로|요가|근력|유산소/.test(l.raw))).length/ls.length*100):0;pR[p]=ls.length?Math.round(ls.filter(l=>l.cond?.pain?.length&&!l.cond.pain.includes('없음')).length/ls.length*100):0;const sl=ls.filter(l=>l.cond?.sleep);sR[p]=sl.length?+(sl.reduce((a,l)=>a+l.cond.sleep,0)/sl.length).toFixed(1):null;});
+  pl.textContent=`${rl[rl.length-1]?.date||''} ~ ${rl[0]?.date||''} · ${rl.length}일`;
+  const ins=[];
+  const mE=Math.max(...phases.map(p=>eR[p]));if(mE>0){const bp=phases.find(p=>eR[p]===mE);ins.push({c:phC[bp],t:`<strong>${PH[bp].n}(${PH[bp].r})</strong>에 운동 실행률 <strong>${mE}%</strong>로 최고.`});}
+  const mP=Math.max(...phases.map(p=>pR[p]));if(mP>20){const pp=phases.find(p=>pR[p]===mP);ins.push({c:'#C17B5C',t:`<strong>${PH[pp].n}</strong>에 통증 <strong>${mP}%</strong>. 이 시기 워밍업이 중요해요.`});}
+  const sv=Object.values(sR).filter(v=>v!==null);if(sv.length){const avg=(sv.reduce((a,v)=>a+v,0)/sv.length).toFixed(1);const gs=S.goals.sleep?parseFloat(S.goals.sleep):7;ins.push({c:'var(--accent3)',t:`평균 수면 <em>${avg}h</em>${S.goals.sleep?` (목표: ${S.goals.sleep})`:''}${parseFloat(avg)>=gs?' — 수면 목표 달성 💙':' — 조금 더 자면 좋겠어요.'}`});}
+  if(S.goals.weight&&S.body.weight){const diff=(S.body.weight-S.goals.weight).toFixed(1);ins.push({c:'var(--accent)',t:`현재 체중 <strong>${S.body.weight}kg</strong>, 목표까지 <strong>${diff>0?diff+'kg 남음':Math.abs(diff)+'kg 초과 달성!'}</strong>`});}
+  el.innerHTML=`<div class="card"><div class="slabel">운동 실행률</div><div class="bar-wrap">${phases.map(p=>`<div class="bar-col"><div class="bar-pct">${eR[p]}%</div><div class="bar-fill" style="height:${Math.max(eR[p],3)}%;background:${phC[p]}"></div><div class="bar-lbl">${phL[p]}</div></div>`).join('')}</div></div><div class="card"><div class="slabel">통증 발생률</div><div class="bar-wrap">${phases.map(p=>`<div class="bar-col"><div class="bar-pct">${pR[p]}%</div><div class="bar-fill" style="height:${Math.max(pR[p],3)}%;background:rgba(193,123,92,${0.3+pR[p]/150})"></div><div class="bar-lbl">${phL[p]}</div></div>`).join('')}</div></div>${sv.length?`<div class="card"><div class="slabel">평균 수면</div><div class="bar-wrap">${phases.map(p=>`<div class="bar-col"><div class="bar-pct">${sR[p]?sR[p]+'h':'-'}</div><div class="bar-fill" style="height:${sR[p]?Math.min((sR[p]/10)*100,100):3}%;background:var(--accent3)"></div><div class="bar-lbl">${phL[p]}</div></div>`).join('')}</div></div>`:''}${ins.length?`<div class="card"><div class="slabel">✦ 인사이트</div>${ins.map(i=>`<div class="pi-row"><div class="pi-dot" style="background:${i.c}"></div><div class="pi-txt">${i.t}</div></div>`).join('')}</div>`:''}`;
+}
+
+function refreshHormone(){
+  const d=cDay();const ph=gPhase(d);
+  if(S.cycle.start){document.getElementById('cs-row').style.display='flex';document.getElementById('cs-day').textContent=d?`D+${d}`:'?';document.getElementById('cs-next').textContent=d?`${d2Next(d)}일 후`:'?';document.getElementById('cs-len').textContent=`${S.cycle.len}일`;document.getElementById('hormone-sub').textContent=ph?`현재 ${PH[ph].n}(D+${d}) 기반 맞춤 추천`:'생리주기 기반 추천';}
+  else document.getElementById('cs-row').style.display='none';
+  const segs=document.getElementById('hphase-bar').querySelectorAll('.ps');
+  ['menstrual','follicular','ovulation','luteal'].forEach((p,i)=>{segs[i].style.opacity=p===ph?'1':'0.3';segs[i].classList.toggle('a',p===ph);});
+  const HD={menstrual:{bg:'rgba(232,160,160,0.12)',bd:'rgba(232,160,160,0.4)',tc:'#A05050',title:'월경기 — 회복의 시간',body:'에스트로겐·프로게스테론 모두 낮아 에너지가 낮습니다.',food:['따뜻한 미역국, 두부','철분 보충 (소고기, 시금치)','항염 식품 (연어, 케일)','단 것 → 그릭요거트+꿀'],ex:['스트레칭, 요가','가벼운 걷기','고강도 지양'],avoid:['고강도 HIIT','나트륨 과다','찬 음식']},follicular:{bg:'rgba(168,197,160,0.12)',bd:'rgba(168,197,160,0.4)',tc:'#4A7A47',title:'난포기 — 에너지 충전',body:'에스트로겐 상승 — 에너지·집중력 최고.',food:['단백질 중심','잡곡밥+야채','낫또, 그릭요거트'],ex:['근력 운동 최적기','워밍업 20분 필수','자이로토닉 병행'],avoid:['관절 과부하','워밍업 생략']},ovulation:{bg:'rgba(245,200,122,0.12)',bd:'rgba(245,200,122,0.5)',tc:'#8A6A20',title:'배란기 — 피크 퍼포먼스',body:'에스트로겐·LH 최고조. 몸이 가장 활발한 시기.',food:['고단백','베리류, 케일','아연 보충','충분한 수분'],ex:['고강도 OK','자세와 폼 집중','코어 강화'],avoid:['부상 방지 생략','탈수 상태 운동']},luteal:{bg:'rgba(168,168,200,0.12)',bd:'rgba(168,168,200,0.4)',tc:'#5A5A8A',title:'황체기 — 내면의 시간',body:'프로게스테론 상승. 체온 상승, 기분 변화, 붓기 주의.',food:['저염 식단 필수','마그네슘 (견과류)','단 것 → 단호박, 바나나'],ex:['가벼운 유산소','요가, 필라테스','수면 확보'],avoid:['고염분 음식','알코올','카페인 과다']}};
+  const rPh=(p,cur)=>{const d2=HD[p];const pi=PH[p];return `<div class="hc" style="background:${d2.bg};border:${cur?'2px':'1px'} solid ${d2.bd};opacity:${cur?1:0.72}"><div class="hc-phase" style="color:${d2.tc}">${pi.e} ${pi.n} ${pi.r}${cur?' · 현재':''}</div><div class="hc-title">${d2.title}</div><div class="hc-body">${d2.body}</div>${cur?`<div class="hc-list"><div style="font-size:9px;font-weight:700;color:${d2.tc};margin:8px 0 4px;text-transform:uppercase;letter-spacing:0.08em">🥗 추천 식사</div>${d2.food.map(f=>`<div class="hc-item"><span>·</span>${f}</div>`).join('')}<div style="font-size:9px;font-weight:700;color:${d2.tc};margin:8px 0 4px;text-transform:uppercase;letter-spacing:0.08em">🏃 운동</div>${d2.ex.map(f=>`<div class="hc-item"><span>·</span>${f}</div>`).join('')}<div style="font-size:9px;font-weight:700;color:#E8A0A0;margin:8px 0 4px;text-transform:uppercase;letter-spacing:0.08em">⚠️ 주의</div>${d2.avoid.map(f=>`<div class="hc-item"><span>·</span>${f}</div>`).join('')}</div>`:''}</div>`;};
+  const ap=['menstrual','follicular','ovulation','luteal'];
+  document.getElementById('hormone-content').innerHTML=ph?rPh(ph,true)+ap.filter(p=>p!==ph).map(p=>rPh(p,false)).join(''):ap.map(p=>rPh(p,false)).join('');
+}
+
+function exportExcel(){
+  if(!S.logs.length){alert('내보낼 기록이 없어요.');return;}
+  const rows=[['날짜','생리주기(D+)','호르몬단계','기록내용','음식','운동','신체증상','기분','에너지','기분상태','붓기','식욕','수면(h)','스트레스(1-10)','통증부위','증상','AI요약','체중(kg)','체지방(%)','골격근(kg)','BMI','기초대사량']];
+  S.logs.forEach(l=>{
+    if(l.type==='inbody'){rows.push([l.date,'인바디 측정','','','','','','','','','','','','','','','',l.inbody?.weight||'',l.inbody?.fat||'',l.inbody?.muscle||'',l.inbody?.bmi||'',l.inbody?.bmr||'']);}
+    else{rows.push([l.date||'',l.cd?`D+${l.cd}`:'',l.ph?PH[l.ph]?.n||'':'',l.raw||'',(l.parsed?.tags?.food||[]).join(', '),(l.parsed?.tags?.exercise||[]).join(', '),(l.parsed?.tags?.body||[]).join(', '),(l.parsed?.tags?.mood||[]).join(', '),l.cond?.energy||'',l.cond?.mood||'',l.cond?.bloat||'',l.cond?.appetite||'',l.cond?.sleep||'',l.cond?.stress||'',(l.cond?.pain||[]).join(', '),(l.cond?.symptom||[]).join(', '),l.parsed?.summary||'','','','','']);}
+  });
+  const bom='\uFEFF';const csv=bom+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`mome_기록_${new Date().toISOString().slice(0,10)}.csv`;a.click();URL.revokeObjectURL(url);
+}
+function exportJSON(){const d={exportDate:new Date().toISOString(),version:'mome_v3',goal:S.goal,cycle:S.cycle,body:S.body,goals:S.goals,logs:S.logs};const blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`mome_백업_${new Date().toISOString().slice(0,10)}.json`;a.click();URL.revokeObjectURL(url);}
+function restoreJSON(e){const file=e.target.files[0];if(!file)return;const reader=new FileReader();reader.onload=ev=>{try{const d=JSON.parse(ev.target.result);if(!confirm(`백업 파일을 복원할까요?\n기록 수: ${d.logs?.length||0}개\n현재 데이터는 교체돼요.`))return;if(d.goal)S.goal=d.goal;if(d.cycle)S.cycle=d.cycle;if(d.body)S.body=d.body;if(d.goals)S.goals=d.goals;if(d.logs)S.logs=d.logs;persist();refreshAll();alert(`✓ 복원 완료! ${S.logs.length}개 기록`);}catch(err){alert('올바른 백업 파일이 아니에요.');}};reader.readAsText(file);e.target.value='';}
+async function clearAllData(){if(confirm('모든 기록을 삭제할까요?\n(초기화 전 백업을 권장해요)')){S.logs=[];S.body={height:null,weight:null,fat:null,muscle:null,bmi:null,bmr:null,date:null};S.goals={};persist();refreshAll();}}
+
+function openModal(id){document.getElementById(`modal-${id}`).style.display='flex';}
+function closeModal(id){document.getElementById(`modal-${id}`).style.display='none';}
+function bgClose(e,id){if(e.target.classList.contains('modal-bg'))closeModal(id);}
+function toggleMopt(el){el.classList.toggle('sel');}
+function saveDday(){const n=document.getElementById('goal-name-in').value.trim();const d=document.getElementById('goal-date-in').value;if(!n||!d){alert('목표 이름과 날짜를 입력해주세요.');return;}S.goal.name=n;S.goal.date=d;S.goal.tags=[...document.querySelectorAll('#modal-dday .mopt.sel')].map(m=>m.textContent.trim());persist();refreshAll();closeModal('dday');}
+function saveCycle(){const s=document.getElementById('cycle-start-in').value;if(!s){alert('마지막 생리 시작일을 입력해주세요.');return;}S.cycle.start=s;S.cycle.len=parseInt(document.getElementById('cycle-len-in').value)||28;S.cycle.periodLen=parseInt(document.getElementById('period-len-in').value)||5;persist();refreshAll();closeModal('cycle');}
+function saveGoalWeight(){const v=parseFloat(document.getElementById('gw-in').value);if(v)S.goals.weight=v;persist();refreshSettings();closeModal('goal-weight');}
+function saveGoalExercise(){const freq=[...document.querySelectorAll('#ex-goal-opts .mopt.sel')].map(m=>m.textContent.trim())[0];const types=[...document.querySelectorAll('#ex-type-opts .mopt.sel')].map(m=>m.textContent.trim());S.goals.exercise=`${freq||''} ${types.join('·')}`.trim()||null;persist();refreshSettings();closeModal('goal-exercise');}
+function saveGoalSleep(){const v=[...document.querySelectorAll('#modal-goal-sleep .mopt.sel')].map(m=>m.textContent.trim())[0];if(v)S.goals.sleep=v;persist();refreshSettings();closeModal('goal-sleep');}
+
+function switchTab(id,navEl){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById(`sc-${id}`).classList.add('active');document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));if(navEl)navEl.classList.add('active');if(id==='pattern')renderPattern();if(id==='hormone')refreshHormone();}
+
+hydrate();
+</script>
+</body>
+</html>
